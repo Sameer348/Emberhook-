@@ -1,0 +1,22 @@
+@font-face{font-family:Oswald;src:url(fonts/Oswald-Medium.ttf);font-weight:500;font-display:swap}
+@font-face{font-family:Oswald;src:url(fonts/Oswald-SemiBold.ttf);font-weight:600;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#120a18;color:#fff0d8;font:500 1.15rem/1.6 Oswald,system-ui,sans-serif;letter-spacing:.01em}
+a{color:#ffb85c;text-underline-offset:.2em}a:hover{color:#ffe3ae}a:focus-visible{outline:3px solid #fff0d8;outline-offset:3px}
+h1,h2{font-weight:600;line-height:1.15;margin:0 0 .5em;text-wrap:balance}h2{font-size:clamp(1.7rem,4vw,2.6rem)}
+img{display:block;max-width:100%;height:auto}
+.hero{position:relative;min-height:min(86vh,760px);display:grid;place-items:center;text-align:center;overflow:hidden;background:#2b1a3a}
+.layer{position:absolute;inset:0;background-repeat:repeat-x;background-position:0 100%;background-size:auto 100%;image-rendering:pixelated}
+.sky{background-image:url(img/sky0.png);background-size:cover}.far{background-image:url(img/far0.png)}.near{background-image:url(img/near0.png);bottom:-12%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(#120a1855,#120a1822 50%,#120a18)}
+.lead{position:relative;z-index:1;padding:2rem 1.25rem;max-width:42rem}.lead img{width:min(86vw,600px);image-rendering:pixelated;margin:auto}
+.lead p{font-size:clamp(1.15rem,2.6vw,1.5rem);margin:.6rem auto;text-shadow:0 2px 8px #120a18}
+.soon{display:inline-block;background:#ffb85c;color:#120a18;padding:.5rem 1.2rem;text-shadow:none!important}
+main{max-width:1160px;margin:auto;padding:clamp(2rem,6vw,5rem) 1.25rem}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(1.25rem,4vw,3.5rem);align-items:center;margin-bottom:clamp(3rem,8vw,6rem)}
+.flip{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.flip>div{order:2}.row p,.plain p{max-width:38rem;color:#e6d3c8;margin:0}.row img,.strip img{border:2px solid #5a3a4a}
+.strip{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:clamp(3rem,8vw,6rem)}
+.text{max-width:44rem}.text h2{font-size:1.4rem;color:#ffb85c;margin:1.8em 0 .3em}.text p{margin:.3em 0;overflow-wrap:anywhere}
+footer{border-top:2px solid #5a3a4a;padding:1.5rem 1.25rem;text-align:center}footer a{display:inline-block;padding:.5rem .7rem}
+@media(max-width:760px){.row,.flip,.strip{grid-template-columns:minmax(0,1fr)}.flip>div{order:0}}
+@media(prefers-reduced-motion:no-preference){.far{animation:d 160s linear infinite}.near{animation:d 90s linear infinite}@keyframes d{to{background-position:-1500px 100%}}}
