@@ -220,7 +220,7 @@ class PlayPageState extends State<PlayPage> with SingleTickerProviderStateMixin,
             RepaintBoundary(child: CustomPaint(painter: _ScenePainter(scene, _frame))),
             Padding(
               padding: EdgeInsets.fromLTRB(max(14, safe.left), max(10, safe.top), max(14, safe.right), max(10, safe.bottom)),
-              child: _Hud(game, _frame, app),
+              child: _Hud(game, _frame, app, quiet: _paused),
             ),
             Positioned.fill(child: TouchControls(app: app, pad: pad, press: press, frame: _frame, game: game, safe: safe)),
             Positioned(
@@ -274,10 +274,13 @@ class _PauseMenu extends StatelessWidget {
 // ---- heads-up display ----
 
 class _Hud extends StatelessWidget {
-  const _Hud(this.game, this.frame, this.app);
+  const _Hud(this.game, this.frame, this.app, {required this.quiet});
   final Game game;
   final Listenable frame;
   final App app;
+
+  /// Hides messages behind an open menu.
+  final bool quiet;
 
   String? get _hint {
     final g = game, p = g.p;
@@ -289,7 +292,7 @@ class _Hud extends StatelessWidget {
       return 'Old Wick: "The fire was taken up the spire. Start in the rooftops, up the well and west."';
     }
     for (final s in g.world.signs) {
-      if ((p.x - s.x).abs() < 44 && (p.y - s.y).abs() < 44) {
+      if ((p.x - s.x).abs() < 76 && (p.y - s.y).abs() < 44) {
         return switch (s.text) {
           'JUMP' => 'JUMP: hold longer to go higher',
           'SLASH' => 'SLASH: aim up or down with the stick',
@@ -306,12 +309,12 @@ class _Hud extends StatelessWidget {
           animation: frame,
           builder: (context, _) {
             final b = game.fighting ? game.boss! : null;
-            final text = game.toast ?? _hint;
-            final naming = game.visit < 2.6 && b == null && text == null;
+            final text = quiet ? null : game.toast ?? _hint;
+            final naming = !quiet && game.visit < 2.6 && b == null && text == null;
             return Stack(children: [
               Semantics(
                 label: 'Health ${game.hp} of ${game.maxHp}',
-                child: CustomPaint(size: const Size(260, 44), painter: _Hearts(game.hp, game.maxHp, game.save.embers, app)),
+                child: CustomPaint(size: const Size(134, 64), painter: _Hearts(game.hp, game.maxHp, game.save.embers, app)),
               ),
               if (b != null)
                 Align(
@@ -362,10 +365,11 @@ class _Hearts extends CustomPainter {
       ..filterQuality = FilterQuality.none
       ..colorFilter = const ColorFilter.mode(Color(0xFF3A2438), BlendMode.srcIn);
     for (var i = 0; i < most; i++) {
-      c.drawImageRect(app.art['items'], const Rect.fromLTWH(24, 0, 24, 24), Rect.fromLTWH(i * 21.0, 0, 26, 26), i < hp ? p : off);
+      c.drawImageRect(app.art['items'], const Rect.fromLTWH(24, 0, 24, 24), Rect.fromLTWH(i % 6 * 21.0, i ~/ 6 * 22.0, 26, 26), i < hp ? p : off);
     }
-    c.drawRect(const Rect.fromLTWH(3, 30, 104, 8), Paint()..color = ink);
-    c.drawRect(Rect.fromLTWH(5, 32, 10.0 * embers.clamp(0, 10), 4), Paint()..color = gold);
+    final y = (most - 1) ~/ 6 * 22.0 + 30; // rows of six keep clear of the boss bar
+    c.drawRect(Rect.fromLTWH(3, y, 104, 8), Paint()..color = ink);
+    c.drawRect(Rect.fromLTWH(5, y + 2, 10.0 * embers.clamp(0, 10), 4), Paint()..color = gold);
   }
 
   @override
